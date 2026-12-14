@@ -139,3 +139,11 @@
 - [x] PSI અને ASI+HC+PC બે અલગ માંગણી બોક્સ જાળવવા; rank-wise assignment, pairing અને admin audit જાળવવા.
 - [ ] વાસ્તવિક 2–3 સ્ટેશન/એક દિવસના roster પર end-to-end પરીક્ષણ.
 - [ ] Firebase live sync અને Android/Windows physical-device tests.
+
+
+## L. એડમિન કન્ટ્રોલ પેનલ — 14-12-2026
+- [x] ખાલી “યુઝર મેનેજમેન્ટ” પેજને હાલની single-admin રચનાને અનુરૂપ એડમિન કન્ટ્રોલ પેનલથી બદલ્યું.
+- [x] હાલની Login સ્થિતિ, local password status, Firebase sync module/config status અને local snapshot count બતાવવાની વ્યવસ્થા.
+- [x] હાલના security/settings, snapshot, encrypted backup/restore અને audit log controls માટે shortcuts ઉમેર્યા; નવી authentication logic અથવા data schema ઉમેર્યા નથી.
+- [ ] અલગ admin role/permission enforcement નથી; આ પેનલ પોતે security boundary નથી. જો ભવિષ્યમાં અલગ users/roles જોઈએ તો Firebase Auth + Firestore Security Rulesમાં server-side authorization અને migration plan સાથે અલગથી બનાવવું.
+- [ ] Android/Windows runtimeમાં બધા buttons અને login states ચકાસવા.
