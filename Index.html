@@ -1081,8 +1081,33 @@ function switchView(type, elem) {
         if(title) title.innerText = '💾 ડેટા મેનેજમેન્ટ અને બેકઅપ';
         if(content) content.innerHTML = `<div class="circular-card"><h4>પૂર્ણ ડેટા બેકઅપ</h4><p style="font-size:12px;color:#475569;">કર્મચારી, પોલીસ સ્ટેશન, રૂટ, પોઈન્ટ, ડ્યુટી રોટેશન, GR/પરિપત્ર, ઓફિસ વિગતો વગેરેનો બેકઅપ લો.</p><button class="form-btn" onclick="downloadFullBackup()">⬇️ સંપૂર્ણ બેકઅપ ડાઉનલોડ કરો</button><hr style="margin:15px 0;border:0;border-top:1px dashed #cbd5e1;"><h4>બેકઅપ પુનઃસ્થાપિત કરો</h4><input type="file" id="restoreBackupFile" accept="application/json,.json,.pdrbackup" style="margin-bottom:10px;"><button class="form-btn" style="background:#059669;" onclick="restoreFullBackup()">↩️ બેકઅપમાંથી ડેટા પુનઃસ્થાપિત કરો</button></div>`;
     } else if(type === 'users') {
-        if(title) title.innerText = 'યુઝર મેનેજમેન્ટ';
-        if(content) content.innerHTML = `<p>સિસ્ટમ ઓપરેટર યુઝર્સનું સંચાલન.</p>`;
+        if(title) title.innerText = '⚙️ એડમિન કન્ટ્રોલ પેનલ';
+        if(content) {
+            let snapCount=0, syncConfigured=false;
+            try { snapCount=JSON.parse(localStorage.getItem('protocol_snapshots')||'[]').length; } catch(e) {}
+            try { const cfg=JSON.parse(localStorage.getItem('pdr_sync_cfg')||'null'); syncConfigured=!!(cfg&&cfg.email); } catch(e) {}
+            const sec=window.PDRSecurity?.status?.()||{enabled:false};
+            const loginRequired=localStorage.getItem('pdr_login_required')!=='0';
+            const syncAvailable=!!(window.PDRSync&&typeof window.PDRSync.cloudLogin==='function');
+            content.innerHTML=`<div class="circular-card">
+              <h4>🔐 સુરક્ષા અને લૉગિન સ્થિતિ</h4>
+              <p>એપ લૉગિન નિયંત્રણ: <strong>${loginRequired?'ચાલુ':'બંધ'}</strong></p>
+              <p>આ ડિવાઇસનો લોકલ પાસવર્ડ: <strong>${sec.enabled?'સક્રિય':'સેટ નથી'}</strong></p>
+              <p>Firebase sync મોડ્યુલ: <strong>${syncAvailable?'ઉપલબ્ધ':'લોડ નથી'}</strong></p>
+              <p>આ ડિવાઇસ પર sync account configuration: <strong>${syncConfigured?'સેટ છે':'સેટ નથી'}</strong></p>
+              <button class="form-btn" onclick="PDRSecurity.toggleCloudLogin()">લૉગિન ચાલુ / બંધ નિયંત્રણ</button>
+              <button class="form-btn" style="background:#0f766e;margin-top:8px" onclick="PDRSecurity.enableFromSettings()">લોકલ પાસવર્ડ સેટ કરો</button>
+              <button class="form-btn" style="background:#475569;margin-top:8px" onclick="PDRSecurity.changePassword()">લોકલ પાસવર્ડ બદલો</button>
+              <hr style="margin:16px 0;border:0;border-top:1px dashed #cbd5e1">
+              <h4>🗂️ ડેટા અને ઓડિટ નિયંત્રણ</h4>
+              <p>સ્થાનિક auto-snapshot: <strong>${snapCount} (મહત્તમ 10)</strong></p>
+              <p>આ પેનલમાં અલગ કર્મચારી/રોલ આધારિત login બનાવવામાં આવ્યું નથી; હાલની single-admin વ્યવસ્થા યથાવત્ છે.</p>
+              <button class="form-btn" onclick="PDRV4Master.snapshot()">હમણાં સુરક્ષિત local snapshot બનાવો</button>
+              <button class="form-btn" style="background:#334155;margin-top:8px" onclick="switchView('backup')">પૂર્ણ encrypted backup / restore ખોલો</button>
+              <button class="form-btn" style="background:#334155;margin-top:8px" onclick="PDRV4Master.audit()">ઓડિટ લોગ જુઓ</button>
+              <button class="form-btn" style="background:#334155;margin-top:8px" onclick="PDRV4Master.settings()">માસ્ટર સેટિંગ્સ ખોલો</button>
+            </div>`;
+        }
     } else if(type === 'circulars') {
         if(title) title.innerText = '📜 પરિપત્રો / GR સંચાલન';
         renderCirculars(content);
