@@ -23,7 +23,8 @@
 
 ## મહત્વની શોધ / બાકી ચકાસણી
 - હાલનું Firebase sync module Firestore REST અને Firebase Email/Password authentication વાપરે છે. વાસ્તવિક Firebase account, Firestore rules અને બે devices પર sync કર્યા વગર સુરક્ષિત/સફળ live syncનો દાવો કરી શકાય નહીં.
-- મહત્વની સુરક્ષા મર્યાદા: હાલનું એડમિન પેનલ અલગ server-enforced admin role નથી. Login toggle/local password controls device-local છે; સાચું role-based authorization જોઈએ તો Firebase Auth claims/Firestore Security Rulesમાં અલગથી અમલ અને પરીક્ષણ જરૂરી છે.\n- Login overlayમાં “નવું Login ID બનાવો” self-registration છે; Firestore sync એક જ `pdr_local_storage` collectionમાં છે. Firebase Console Rules/settings વિના non-admin data accessનો જોખમ નક્કી કરી શકાય નહીં. Admin-only release પહેલાં registration નિયંત્રણ અને UID-based Rules negative tests ફરજિયાત.
+- મહત્વની સુરક્ષા મર્યાદા: હાલનું એડમિન પેનલ અલગ server-enforced admin role નથી. Login toggle/local password controls device-local છે; સાચું role-based authorization જોઈએ તો Firebase Auth claims/Firestore Security Rulesમાં અલગથી અમલ અને પરીક્ષણ જરૂરી છે.
+- Login overlayમાં “નવું Login ID બનાવો” self-registration છે; Firestore sync એક જ `pdr_local_storage` collectionમાં છે. Firebase Console Rules/settings વિના non-admin data accessનો જોખમ નક્કી કરી શકાય નહીં. Admin-only release પહેલાં registration નિયંત્રણ અને UID-based Rules negative tests ફરજિયાત.
 - Repositoryમાં `package-lock.json` દેખાતું નથી; હાલ workflows `npm install --legacy-peer-deps` વાપરે છે.
 - Master checklistમાં દર્શાવ્યા મુજબ Android install/runtime, Windows EXE runtime, જૂના ડેટાનું restore/migration, duty allocation/rotation, Gujarati PDF/share અને full regression tests બાકી છે.
 - GitHub Actions work branch માટે હાલ 0 workflow runs મળ્યા; APK/EXE artifact ઉપલબ્ધ નથી. Workflow ફાઇલોની હાજરી build સફળતાનો પુરાવો નથી. આ sessionમાં workflow dispatch action ઉપલબ્ધ ન હોવાથી build શરૂ કરી શક્યો નથી.
