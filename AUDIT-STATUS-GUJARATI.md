@@ -76,3 +76,11 @@
 - PSI અલગ અને ASI+HC+PC સંયુક્ત માંગણીના બે બોક્સ યથાવત્; આંતરિક ફાળવણીમાં હોદ્દા મુજબની ઓળખ/ગણતરી જાળવાય છે. જવા-પરત pairing તથા manual substitute/audit log યથાવત્.
 - JavaScript syntax checks: 21 inline blocks તથા main/preload/native scripts PASS; package/config JSON અને બંને GitHub Actions YAML parse PASS.
 - હજી બાકી: Firebase credentials/account વડે live two-device sync, વાસ્તવિક roster સાથે reserve/pairing/regression tests, Android APK build/install, Windows EXE build/run અને ફોન પર PDF/print/share પરીક્ષણ. આ ZIP source-level સુધારેલી છે; runtime-verified release નથી.
+
+
+## 2026-12-14 — એડમિન કન્ટ્રોલ અને Firebase સુરક્ષા audit
+- ખાલી Users viewને હાલની single-admin રચનાને અનુરૂપ એડમિન કન્ટ્રોલ પેનલથી બદલ્યું. તે હાલના security/settings, local snapshot, encrypted backup/restore અને audit log controlsના shortcuts આપે છે.
+- આ UI અલગ server-enforced admin role નથી; authentication/role schema બદલ્યું નથી.
+- Source reviewમાં login overlay પર “નવું Login ID બનાવો” વિકલ્પ અને Firebase Email/Password self-registration flow મળ્યો. Firestore sync એક જ `pdr_local_storage` collectionમાં data રાખે છે.
+- Firebase Consoleના Email/Password signup settings અને Firestore Security Rules અહીંથી ચકાસી શકાયા નથી. તેથી non-admin account data વાંચી/લખી શકે છે કે નહીં તે અજ્ઞાત છે. Admin-only release પહેલાં registration બંધ/નિયંત્રિત અને UID-based Firestore Rules વડે negative tests ફરજિયાત છે.
+- GitHub Actions work branch માટે હાલ કોઈ workflow run મળ્યો નથી; APK/EXE artifact ઉપલબ્ધ નથી. Workflowsની હાજરી build સફળતાનો પુરાવો નથી.
