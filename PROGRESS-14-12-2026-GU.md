@@ -1,0 +1,37 @@
+# PROTOCOL SAKHA — કાર્ય પ્રગતિ નોંધ
+તારીખ: 14-12-2026 (IST)
+
+## સુરક્ષિત કાર્યપદ્ધતિ
+- મૂળ `main` branch અસ્પર્શિત રાખી છે.
+- મૂળ main commit માટે `backup/main-before-audit-2026-12-14` backup branch છે.
+- તમામ તપાસ/સુધારા `work/protocol-audit-2026-12-14` branchમાં થાય છે.
+- મૂળ `Index.html` અને હાલની એપની UI/ડેટા logicમાં આ તબક્કે ફેરફાર કરેલો નથી.
+
+## આ તબક્કે થયેલું કામ
+1. GitHub source tree અને મુખ્ય configuration વાંચી.
+2. Master checklist અને audit status વાંચ્યા; તેમાં દર્શાવેલી મર્યાદાઓ નોંધેલી.
+3. APK અને EXE workflowની નકલ `.github/workflows/`માં મૂકી, જેથી GitHub Actions તેને ઓળખી શકે.
+4. EXE workflowમાં Gujarati font files હવે HTML source જે ફોલ્ડરમાં હોય ત્યાંથી પણ `www`માં copy થાય તે સુધારો કર્યો. અગાઉની workflow ફક્ત repository rootમાંથી font શોધતી હતી.
+5. સુધારેલી workflow ફરી વાંચીને font-copy block ચકાસ્યો.
+
+## હાલની branch સ્થિતિ
+- Backup: `backup/main-before-audit-2026-12-14`
+- Work: `work/protocol-audit-2026-12-14`
+- છેલ્લો સુધારો: `Fix Gujarati font copying for nested HTML source`
+- મૂળ `main` branchમાં કોઈ commit નથી.
+
+## મહત્વની શોધ / બાકી ચકાસણી
+- હાલનું Firebase sync module Firestore REST અને Firebase Email/Password authentication વાપરે છે. વાસ્તવિક Firebase account, Firestore rules અને બે devices પર sync કર્યા વગર સુરક્ષિત/સફળ live syncનો દાવો કરી શકાય નહીં.
+- Repositoryમાં `package-lock.json` દેખાતું નથી; હાલ workflows `npm install --legacy-peer-deps` વાપરે છે.
+- Master checklistમાં દર્શાવ્યા મુજબ Android install/runtime, Windows EXE runtime, જૂના ડેટાનું restore/migration, duty allocation/rotation, Gujarati PDF/share અને full regression tests બાકી છે.
+- GitHub Actions build હજી ચલાવીને artifact ચકાસાયેલ નથી. Workflow ફાઇલોની હાજરી build સફળતાનો પુરાવો નથી.
+- Operational data અથવા credentialsને જાહેર repositoryમાં ઉમેરવાના નથી.
+
+## આગળનો ક્રમ
+1. Work branch પર APK/EXE workflowsના build results અને logs ઉપલબ્ધ થાય ત્યારે નિષ્ફળતા સુધારવી.
+2. Core app codeમાં ફેરફાર કરતા પહેલાં allocation, reserve-first, pairing અને admin/security flowsનું focused static review તથા regression tests તૈયાર કરવા.
+3. Firebase rules/auth અને sync data-scopeની તપાસ; વાસ્તવિક credentials વગર live verificationનો દાવો નહીં.
+4. દરેક ફેરફાર પછી syntax/config checks અને શક્ય build tests.
+5. તમામ ચકાસણી પછી જ અલગ PR/merge અને timestamped release ZIP અંગે વિચારવું.
+
+**હાલની સ્થિતિ: source-level audit ચાલુ છે; app runtime-verified અથવા release-ready જાહેર કરેલી નથી.**
