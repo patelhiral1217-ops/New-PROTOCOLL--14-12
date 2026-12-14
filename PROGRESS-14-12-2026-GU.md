@@ -12,7 +12,8 @@
 2. Master checklist અને audit status વાંચ્યા; તેમાં દર્શાવેલી મર્યાદાઓ નોંધેલી.
 3. APK અને EXE workflowની નકલ `.github/workflows/`માં મૂકી, જેથી GitHub Actions તેને ઓળખી શકે.
 4. EXE workflowમાં Gujarati font files હવે HTML source જે ફોલ્ડરમાં હોય ત્યાંથી પણ `www`માં copy થાય તે સુધારો કર્યો. અગાઉની workflow ફક્ત repository rootમાંથી font શોધતી હતી.
-5. સુધારેલી workflow ફરી વાંચીને font-copy block ચકાસ્યો.\n6. Source auditમાં `users` view માત્ર placeholder હોવાનું મળ્યું; તેને હાલની `PDRSecurity`, `PDRV4Master` અને backup/audit સુવિધાઓના shortcuts તથા read-only status સાથે એડમિન કન્ટ્રોલ પેનલ બનાવ્યું. આ ફેરફાર નવી authentication/role system નથી.
+5. સુધારેલી workflow ફરી વાંચીને font-copy block ચકાસ્યો.
+6. Source auditમાં `users` view માત્ર placeholder હોવાનું મળ્યું; તેને હાલની `PDRSecurity`, `PDRV4Master` અને backup/audit સુવિધાઓના shortcuts તથા read-only status સાથે એડમિન કન્ટ્રોલ પેનલ બનાવ્યું. આ ફેરફાર નવી authentication/role system નથી.
 
 ## હાલની branch સ્થિતિ
 - Backup: `backup/main-before-audit-2026-12-14`
@@ -21,7 +22,8 @@
 - મૂળ `main` branchમાં કોઈ commit નથી.
 
 ## મહત્વની શોધ / બાકી ચકાસણી
-- હાલનું Firebase sync module Firestore REST અને Firebase Email/Password authentication વાપરે છે. વાસ્તવિક Firebase account, Firestore rules અને બે devices પર sync કર્યા વગર સુરક્ષિત/સફળ live syncનો દાવો કરી શકાય નહીં.\n- મહત્વની સુરક્ષા મર્યાદા: હાલનું એડમિન પેનલ અલગ server-enforced admin role નથી. Login toggle/local password controls device-local છે; સાચું role-based authorization જોઈએ તો Firebase Auth claims/Firestore Security Rulesમાં અલગથી અમલ અને પરીક્ષણ જરૂરી છે.
+- હાલનું Firebase sync module Firestore REST અને Firebase Email/Password authentication વાપરે છે. વાસ્તવિક Firebase account, Firestore rules અને બે devices પર sync કર્યા વગર સુરક્ષિત/સફળ live syncનો દાવો કરી શકાય નહીં.
+- મહત્વની સુરક્ષા મર્યાદા: હાલનું એડમિન પેનલ અલગ server-enforced admin role નથી. Login toggle/local password controls device-local છે; સાચું role-based authorization જોઈએ તો Firebase Auth claims/Firestore Security Rulesમાં અલગથી અમલ અને પરીક્ષણ જરૂરી છે.
 - Repositoryમાં `package-lock.json` દેખાતું નથી; હાલ workflows `npm install --legacy-peer-deps` વાપરે છે.
 - Master checklistમાં દર્શાવ્યા મુજબ Android install/runtime, Windows EXE runtime, જૂના ડેટાનું restore/migration, duty allocation/rotation, Gujarati PDF/share અને full regression tests બાકી છે.
 - GitHub Actions build હજી ચલાવીને artifact ચકાસાયેલ નથી. Workflow ફાઇલોની હાજરી build સફળતાનો પુરાવો નથી.
