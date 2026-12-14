@@ -147,3 +147,11 @@
 - [x] હાલના security/settings, snapshot, encrypted backup/restore અને audit log controls માટે shortcuts ઉમેર્યા; નવી authentication logic અથવા data schema ઉમેર્યા નથી.
 - [ ] અલગ admin role/permission enforcement નથી; આ પેનલ પોતે security boundary નથી. જો ભવિષ્યમાં અલગ users/roles જોઈએ તો Firebase Auth + Firestore Security Rulesમાં server-side authorization અને migration plan સાથે અલગથી બનાવવું.
 - [ ] Android/Windows runtimeમાં બધા buttons અને login states ચકાસવા.
+
+
+## M. Firebase Login અને Firestore પરવાનગી — 14-12-2026 (મહત્વપૂર્ણ)
+- [ ] હાલના login overlayમાં “નવું Login ID બનાવો” self-registration વિકલ્પ છે; આ public registration છે કે Firebase project-level બંધ છે તે Consoleમાં ચકાસવું.
+- [ ] Firestore Rules તપાસવી કે authenticated કોઈપણ account આખા `pdr_local_storage` collectionને વાંચી/લખી શકે છે કે નહીં. માત્ર Email/Password login હોવું admin-only accessનો પુરાવો નથી.
+- [ ] Single-admin મોડેલ માટે અનધિકૃત self-registration બંધ કરવી અને Firestore Rulesમાં માત્ર અધિકૃત admin UIDને જરૂરી documents સુધી read/write આપવું.
+- [ ] બે અલગ accounts વડે negative test: non-admin read/write નિષ્ફળ અને admin sync સફળ હોવું જોઈએ.
+- [ ] Firebase Console access / rules export અને અધિકૃત admin UID વિના આ સુધારો કરવો નહીં; આ release-blocking security check છે.
