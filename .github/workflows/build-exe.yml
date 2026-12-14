@@ -102,7 +102,13 @@ jobs:
             }
           }
 
-          Get-ChildItem -Path . -Filter "NotoSansGujarati-*.ttf" -File |
+          $fontSource = Split-Path $sourcePath -Parent
+          $fontFiles = @()
+          if (Test-Path -LiteralPath $fontSource -PathType Container) {
+            $fontFiles += Get-ChildItem -Path $fontSource -Filter "NotoSansGujarati-*.ttf" -File
+          }
+          $fontFiles += Get-ChildItem -Path . -Filter "NotoSansGujarati-*.ttf" -File
+          $fontFiles | Sort-Object FullName -Unique |
             Copy-Item -Destination ".\www" -Force
 
           if (-not (Test-Path -LiteralPath ".\icon.png" -PathType Leaf)) {
