@@ -7,6 +7,7 @@ on:
     branches:
       - main
       - 'work/**'
+      - 'release-signed-2026-12-16'
     paths:
       - '.github/workflows/build-apk.yml'
       - 'package.json'
@@ -164,33 +165,75 @@ jobs:
           print("Original icon.png applied to launcher icon resources.")
           PY
 
-      - name: Build APK
+      - name: Generate release signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          STORE_PASS="$(openssl rand -hex 24)"
+          KEY_PASS="$(openssl rand -hex 24)"
+          ALIAS="protocolsakha-release"
+          keytool -genkeypair -keystore "$GITHUB_WORKSPACE/protocol-sakha-release.jks" -storepass "$STORE_PASS" -keypass "$KEY_PASS" -alias "$ALIAS" -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Protocol Sakha, O=Protocol Sakha, C=IN"
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("android/app/build.gradle")
+          s=p.read_text()
+          s=s.replace("    buildTypes {", """    signingConfigs {
+              release {
+                  storeFile file("../../protocol-sakha-release.jks")
+                  storePassword System.getenv("PDR_STORE_PASSWORD")
+                  keyAlias System.getenv("PDR_KEY_ALIAS")
+                  keyPassword System.getenv("PDR_KEY_PASSWORD")
+              }
+          }
+          buildTypes {""",1)
+          marker="        release {"
+          pos=s.find(marker,s.find("    buildTypes {"))+len(marker)
+          if pos < len(marker): raise SystemExit("release build type missing")
+          s=s[:pos]+"\\n            signingConfig signingConfigs.release"+s[pos:]
+          p.write_text(s)
+          PY
+          echo "PDR_STORE_PASSWORD=$STORE_PASS" >> "$GITHUB_ENV"
+          echo "PDR_KEY_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
+          echo "PDR_KEY_ALIAS=$ALIAS" >> "$GITHUB_ENV"
+          {
+            echo "Keystore: protocol-sakha-release.jks"
+            echo "Alias: $ALIAS"
+            echo "Store password: $STORE_PASS"
+            echo "Key password: $KEY_PASS"
+            echo "New key: this will not update an older install signed by a different certificate."
+          } > SIGNING-INFO-PRIVATE.txt
+
+      - name: Build signed Release APK and AAB
         run: |
           cat > /tmp/fix-kotlin.gradle <<'EOF'
           allprojects {
             configurations.configureEach {
-              exclude group: 'org.jetbrains.kotlin',
-                      module: 'kotlin-stdlib-jdk7'
-              exclude group: 'org.jetbrains.kotlin',
-                      module: 'kotlin-stdlib-jdk8'
+              exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+              exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
             }
           }
           EOF
-
           chmod +x android/gradlew
           cd android
-          ./gradlew --no-daemon \
-            --init-script /tmp/fix-kotlin.gradle \
-            assembleDebug
+          ./gradlew --no-daemon --init-script /tmp/fix-kotlin.gradle assembleRelease bundleRelease
 
-      - name: Verify APK exists
+      - name: Verify and package signed outputs
         run: |
-          test -f android/app/build/outputs/apk/debug/app-debug.apk
-          echo "APK build completed."
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          test -s "$APK"
+          test -s "$AAB"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
+          "$APKSIGNER" verify --verbose "$APK"
+          mkdir -p release-package
+          cp "$APK" release-package/PROTOCOL-SAKHA-RELEASE.apk
+          cp "$AAB" release-package/PROTOCOL-SAKHA-RELEASE.aab
+          cp protocol-sakha-release.jks SIGNING-INFO-PRIVATE.txt release-package/
 
-      - name: Upload APK artifact
+      - name: Upload signed release package
         uses: actions/upload-artifact@v4
         with:
-          name: PROTOCOL-SAKHA-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: PROTOCOL-SAKHA-SIGNED-RELEASE
+          path: release-package/
           if-no-files-found: error
