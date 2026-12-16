@@ -155,3 +155,12 @@
 - [ ] Single-admin મોડેલ માટે અનધિકૃત self-registration બંધ કરવી અને Firestore Rulesમાં માત્ર અધિકૃત admin UIDને જરૂરી documents સુધી read/write આપવું.
 - [ ] બે અલગ accounts વડે negative test: non-admin read/write નિષ્ફળ અને admin sync સફળ હોવું જોઈએ.
 - [ ] Firebase Console access / rules export અને અધિકૃત admin UID વિના આ સુધારો કરવો નહીં; આ release-blocking security check છે.
+
+
+## N. Cross-station rotation and optional employee station pin
+- [x] Remove default restriction that only employees whose home station matches the selected duty station can be assigned.
+- [x] Keep employee eligibility, rank, leave, duplicate-duty and same-day-used checks intact.
+- [x] Add optional per-employee station pin; unpinned employees remain eligible across stations.
+- [x] Add rotation-management screen to view/set/remove employee station pins.
+- [ ] Runtime test with real roster across all stations, including pinned and unpinned employees.
+- [ ] Verify same-day multi-station allocation, leave exclusions and historical fairness on Android and Windows builds.
