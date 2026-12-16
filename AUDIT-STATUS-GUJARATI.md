@@ -84,3 +84,7 @@
 - Source reviewમાં login overlay પર “નવું Login ID બનાવો” વિકલ્પ અને Firebase Email/Password self-registration flow મળ્યો. Firestore sync એક જ `pdr_local_storage` collectionમાં data રાખે છે.
 - Firebase Consoleના Email/Password signup settings અને Firestore Security Rules અહીંથી ચકાસી શકાયા નથી. તેથી non-admin account data વાંચી/લખી શકે છે કે નહીં તે અજ્ઞાત છે. Admin-only release પહેલાં registration બંધ/નિયંત્રિત અને UID-based Firestore Rules વડે negative tests ફરજિયાત છે.
 - GitHub Actions work branch માટે હાલ કોઈ workflow run મળ્યો નથી; APK/EXE artifact ઉપલબ્ધ નથી. Workflowsની હાજરી build સફળતાનો પુરાવો નથી.
+
+
+## 16-12-2026 — Cross-station rotation correction
+The default point allocator previously filtered eligible employees by their home station. This conflicted with the requirement that employees should rotate across stations unless explicitly fixed. The work branch now allows cross-station assignment by default and supports optional per-employee station pins through the Rotation Management view. Existing rank, availability, same-day duplicate-use and history ordering checks remain in place. JavaScript syntax check passed for all 21 script blocks. Real-device and real-roster end-to-end tests remain pending.
