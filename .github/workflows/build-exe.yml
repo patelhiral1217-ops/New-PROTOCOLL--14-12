@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - main
+      - 'work/**'
     paths:
       - '.github/workflows/build-exe.yml'
       - 'package.json'
