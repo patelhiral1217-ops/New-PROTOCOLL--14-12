@@ -1040,7 +1040,7 @@ function switchView(type, elem) {
         PDRV4Master.eventForm(content);
     } else if(type === 'rotation') {
         if(title) title.innerText = 'ડ્યુટી રોટેશન મેનેજમેન્ટ';
-        if(content) content.innerHTML = `<p>કર્મચારીઓ માટે ડ્યુટી રોટેશન શેડ્યુલ સેટ કરવાની સુવિધા અહીં ઉપલબ્ધ છે.</p>`;
+        renderRotationManagement(content);
     } else if(type === 'requirement') {
         if(title) title.innerText = 'સ્ટેશન મુજબ જરૂરિયાત અને નામ ફાળવણી';
         let stationOpts = policeStationData.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
@@ -1770,6 +1770,39 @@ function loadDutyPoints() {
     </div>`;
 }
 
+// Per-employee station pinning is optional. By default every eligible employee
+// can rotate across all stations; the employee's home station is not a restriction.
+function getRotationStationPins() {
+    try { const v=JSON.parse(localStorage.getItem('pdr_rotation_station_pins_v1')||'{}'); return v&&typeof v==='object'&&!Array.isArray(v)?v:{}; }
+    catch(e) { return {}; }
+}
+function rotationEscape(v) { return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function renderRotationManagement(container) {
+    if(!container) return;
+    const pins=getRotationStationPins();
+    const empOpts=employeesList.map((e,i)=>'<option value="'+i+'">'+rotationEscape(e.name)+' — '+rotationEscape(e.rank||'')+'</option>').join('');
+    const stationOpts='<option value="__ALL__">બધા પોલીસ સ્ટેશન (ઓટોમેટિક રોટેશન)</option>'+policeStationData.map(st=>'<option value="'+rotationEscape(st.name)+'">'+rotationEscape(st.name)+'</option>').join('');
+    const pinned=employeesList.map((e,i)=>({e,i,k:getStableEmployeeKey(e),station:pins[getStableEmployeeKey(e)]})).filter(x=>x.station);
+    container.innerHTML='<div class="circular-card"><h4>🔄 કર્મચારી ડ્યુટી રોટેશન</h4><p style="font-size:12px;color:#475569;">ડિફૉલ્ટમાં કોઈ કર્મચારી તેના મૂળ પોલીસ સ્ટેશન સુધી મર્યાદિત નથી. ઉપલબ્ધતા, હોદ્દો, રજા, અગાઉની ડ્યુટી અને રોટેશનના આધારે બીજા પોલીસ સ્ટેશનમાં પણ ન્યાયસંગત ફાળવણી થઈ શકે છે.</p><div class="form-group"><label>કર્મચારી પસંદ કરો</label><select id="pdrRotationEmployee">'+empOpts+'</select></div><div class="form-group"><label>ફિક્સ સ્ટેશન (વૈકલ્પિક)</label><select id="pdrRotationStation">'+stationOpts+'</select></div><button class="form-btn" onclick="saveRotationStationPin()">સેટિંગ સેવ કરો</button><hr style="margin:14px 0;border:0;border-top:1px dashed #cbd5e1;"><h4>હાલ ફિક્સ કરેલા કર્મચારીઓ</h4>'+(pinned.length?pinned.map(x=>'<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #e2e8f0;"><span><b>'+rotationEscape(x.e.name)+'</b> — '+rotationEscape(x.station)+'</span><button class="small-btn" onclick="removeRotationStationPin('+x.i+')">ફિક્સ દૂર કરો</button></div>').join(''):'<p style="font-size:12px;color:#64748b;">કોઈ કર્મચારી ફિક્સ નથી. બધા કર્મચારીઓ નિયમ મુજબ સ્ટેશન બદલાવી શકે છે.</p>')+'</div>';
+}
+function saveRotationStationPin() {
+    const e=employeesList[Number(document.getElementById('pdrRotationEmployee')?.value)];
+    const st=document.getElementById('pdrRotationStation')?.value;
+    if(!e||!st){alert('કર્મચારી અને સ્ટેશન પસંદ કરો.');return;}
+    const key=getStableEmployeeKey(e);if(!key){alert('કર્મચારીની ઓળખ મળી નથી.');return;}
+    const pins=getRotationStationPins();if(st==='__ALL__')delete pins[key];else pins[key]=st;
+    localStorage.setItem('pdr_rotation_station_pins_v1',JSON.stringify(pins));
+    audit('ROTATION_STATION_PIN_CHANGED',e.name+' | '+(st==='__ALL__'?'બધા સ્ટેશન':st));
+    renderRotationManagement(document.getElementById('viewContent'));
+}
+function removeRotationStationPin(index) {
+    const e=employeesList[Number(index)];if(!e)return;
+    const pins=getRotationStationPins();delete pins[getStableEmployeeKey(e)];
+    localStorage.setItem('pdr_rotation_station_pins_v1',JSON.stringify(pins));
+    audit('ROTATION_STATION_PIN_REMOVED',e.name);
+    renderRotationManagement(document.getElementById('viewContent'));
+}
+
 function getStableEmployeeKey(emp) {
     if(!emp) return '';
     // Gujarati/English digits and phone formatting must resolve to the same employee key.
@@ -1818,7 +1851,8 @@ function getPointRotationHistory(station, routeName, pointName, rank) {
 
 function chooseRotatingEmployee(station, routeName, pointName, rank, usedIds) {
     const seenKeys = new Set();
-    let pool = employeesList.filter(e => {const k=getStableEmployeeKey(e),home=String(e.station||'').trim();if(!k||seenKeys.has(k)||e.status!=='ડ્યુટી માટે ઉપલબ્ધ'||!employeeMatchesRank(e,rank)||usedIds.has(k))return false;if(home&&home!=='-'&&home!==String(station))return false;seenKeys.add(k);return true;});
+    const stationPins = getRotationStationPins();
+    let pool = employeesList.filter(e => {const k=getStableEmployeeKey(e),pin=stationPins[k];if(!k||seenKeys.has(k)||e.status!=='ડ્યુટી માટે ઉપલબ્ધ'||!employeeMatchesRank(e,rank)||usedIds.has(k))return false;if(pin&&String(pin)!==String(station))return false;seenKeys.add(k);return true;});
     if(!pool.length) return null;
 
     // Route/Point rotation: અગાઉ જે વ્યક્તિએ આ જ Route + Point કર્યું હોય તેને
@@ -1900,7 +1934,9 @@ function applyPointDistribution() {
         let rank = rankEl ? rankEl.value : 'PC';
         let key = station.name + '|' + route.name + '|' + pointName;
         let existing = store[key];
-        let emp = existing && Number.isInteger(existing.employeeId) && employeesList[existing.employeeId] && employeesList[existing.employeeId].status === 'ડ્યુટી માટે ઉપલબ્ધ' && employeeMatchesRank(employeesList[existing.employeeId], rank) && !usedIds.has(getStableEmployeeKey(employeesList[existing.employeeId])) ? employeesList[existing.employeeId] : null;
+        let existingEmp = existing && Number.isInteger(existing.employeeId) ? employeesList[existing.employeeId] : null;
+        let existingPin = existingEmp ? getRotationStationPins()[getStableEmployeeKey(existingEmp)] : '';
+        let emp = existingEmp && existingEmp.status === 'ડ્યુટી માટે ઉપલબ્ધ' && employeeMatchesRank(existingEmp, rank) && (!existingPin || String(existingPin)===String(station.name)) && !usedIds.has(getStableEmployeeKey(existingEmp)) ? existingEmp : null;
         if(!emp) emp = chooseRotatingEmployee(station.name, route.name, pointName, rank, usedIds);
         if(emp) {
             // Do not overwrite the employee's permanent home station with the duty station.
