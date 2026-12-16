@@ -38,3 +38,6 @@
 5. તમામ ચકાસણી પછી જ અલગ PR/merge અને timestamped release ZIP અંગે વિચારવું.
 
 **હાલની સ્થિતિ: source-level audit ચાલુ છે; app runtime-verified અથવા release-ready જાહેર કરેલી નથી.**
+
+
+16-12-2026: Cross-station rotation default corrected on work/protocol-audit-2026-12-14. Added optional per-employee station pin management and replaced the placeholder Rotation Management view. All 21 inline JavaScript blocks passed syntax compilation. Latest APK/EXE build queued for commit 702386e57acf1f472f6e6541b9c0f0ad29823814; actual device/runtime QA still pending.
