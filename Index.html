@@ -1792,14 +1792,14 @@ function saveRotationStationPin() {
     const key=getStableEmployeeKey(e);if(!key){alert('કર્મચારીની ઓળખ મળી નથી.');return;}
     const pins=getRotationStationPins();if(st==='__ALL__')delete pins[key];else pins[key]=st;
     localStorage.setItem('pdr_rotation_station_pins_v1',JSON.stringify(pins));
-    audit('ROTATION_STATION_PIN_CHANGED',e.name+' | '+(st==='__ALL__'?'બધા સ્ટેશન':st));
+    if(typeof audit==='function') audit('ROTATION_STATION_PIN_CHANGED',e.name+' | '+(st==='__ALL__'?'બધા સ્ટેશન':st));
     renderRotationManagement(document.getElementById('viewContent'));
 }
 function removeRotationStationPin(index) {
     const e=employeesList[Number(index)];if(!e)return;
     const pins=getRotationStationPins();delete pins[getStableEmployeeKey(e)];
     localStorage.setItem('pdr_rotation_station_pins_v1',JSON.stringify(pins));
-    audit('ROTATION_STATION_PIN_REMOVED',e.name);
+    if(typeof audit==='function') audit('ROTATION_STATION_PIN_REMOVED',e.name);
     renderRotationManagement(document.getElementById('viewContent'));
 }
 
