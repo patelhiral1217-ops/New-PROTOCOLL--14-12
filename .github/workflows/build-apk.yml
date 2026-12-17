@@ -170,36 +170,79 @@ jobs:
         run: |
           set -euo pipefail
           STORE_PASS="$(openssl rand -hex 24)"
-          KEY_PASS="$(openssl rand -hex 24)"
           ALIAS="protocolsakha-release"
-          keytool -genkeypair -keystore "$GITHUB_WORKSPACE/protocol-sakha-release.jks" -storepass "$STORE_PASS" -keypass "$KEY_PASS" -alias "$ALIAS" -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Protocol Sakha, O=Protocol Sakha, C=IN"
+          keytool -genkeypair -storetype JKS -keystore "$GITHUB_WORKSPACE/protocol-sakha-release.jks" -storepass "$STORE_PASS" -keypass "$STORE_PASS" -alias "$ALIAS" -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Protocol Sakha, O=Protocol Sakha, C=IN"
           python3 - <<'PY'
           from pathlib import Path
           p=Path("android/app/build.gradle")
           s=p.read_text()
-          s=s.replace("    buildTypes {", """    signingConfigs {
-              release {
-                  storeFile file("../../protocol-sakha-release.jks")
-                  storePassword System.getenv("PDR_STORE_PASSWORD")
-                  keyAlias System.getenv("PDR_KEY_ALIAS")
-                  keyPassword System.getenv("PDR_KEY_PASSWORD")
+          block = '''
+              signingConfigs {
+                  release {
+                      storeFile file("../../protocol-sakha-release.jks")
+                      storePassword System.getenv("PDR_STORE_PASSWORD")
+                      keyAlias System.getenv("PDR_KEY_ALIAS")
+                      keyPassword System.getenv("PDR_KEY_PASSWORD")
+                  }
               }
-          }
-          buildTypes {""",1)
-          marker="        release {"
-          pos=s.find(marker,s.find("    buildTypes {"))+len(marker)
-          if pos < len(marker): raise SystemExit("release build type missing")
-          s=s[:pos]+"\\n            signingConfig signingConfigs.release"+s[pos:]
+          '''
+          if "signingConfigs {" not in s:
+              a=s.find("android {")
+              if a < 0: raise SystemExit("android block missing")
+              depth=0; quote=None; esc=False; close=-1
+              for i in range(a+len("android "),len(s)):
+                  c=s[i]
+                  if quote:
+                      if esc: esc=False
+                      elif c=="\\": esc=True
+                      elif c==quote: quote=None
+                      continue
+                  if c in ("'",'"'): quote=c
+                  elif c=="{": depth+=1
+                  elif c=="}":
+                      depth-=1
+                      if depth==0: close=i; break
+              if close<0: raise SystemExit("android block closing brace missing")
+              s=s[:close]+block+s[close:]
+          # Ensure release build type exists and uses this signing config.
+          if "buildTypes {" not in s:
+              s=s.replace(block,block+'''
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                      minifyEnabled false
+                  }
+              }
+          ''',1)
+          else:
+              pos=s.find("buildTypes {")
+              depth=0; close=-1
+              for i in range(pos+len("buildTypes "),len(s)):
+                  if s[i]=="{": depth+=1
+                  elif s[i]=="}":
+                      depth-=1
+                      if depth==0: close=i; break
+              if close<0: raise SystemExit("buildTypes block closing brace missing")
+              section=s[pos:close+1]
+              import re
+              m=re.search(r"release\\s*\\{",section)
+              if m:
+                  insert=pos+m.end()
+                  if "signingConfig signingConfigs.release" not in section:
+                      s=s[:insert]+"\\n            signingConfig signingConfigs.release"+s[insert:]
+              else:
+                  s=s[:close]+"\\n        release { signingConfig signingConfigs.release; minifyEnabled false }\\n    "+s[close:]
           p.write_text(s)
+          print("Release signing configured.")
           PY
           echo "PDR_STORE_PASSWORD=$STORE_PASS" >> "$GITHUB_ENV"
-          echo "PDR_KEY_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
+          echo "PDR_KEY_PASSWORD=$STORE_PASS" >> "$GITHUB_ENV"
           echo "PDR_KEY_ALIAS=$ALIAS" >> "$GITHUB_ENV"
           {
             echo "Keystore: protocol-sakha-release.jks"
             echo "Alias: $ALIAS"
             echo "Store password: $STORE_PASS"
-            echo "Key password: $KEY_PASS"
+            echo "Key password: $STORE_PASS"
             echo "New key: this will not update an older install signed by a different certificate."
           } > SIGNING-INFO-PRIVATE.txt
 
