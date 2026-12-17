@@ -225,13 +225,13 @@ jobs:
               if close<0: raise SystemExit("buildTypes block closing brace missing")
               section=s[pos:close+1]
               import re
-              m=re.search(r"release\\s*\\{",section)
+              m=re.search(r"release\s*\{",section)
               if m:
                   insert=pos+m.end()
                   if "signingConfig signingConfigs.release" not in section:
-                      s=s[:insert]+"\\n            signingConfig signingConfigs.release"+s[insert:]
+                      s=s[:insert]+"\n            signingConfig signingConfigs.release"+s[insert:]
               else:
-                  s=s[:close]+"\\n        release { signingConfig signingConfigs.release; minifyEnabled false }\\n    "+s[close:]
+                  s=s[:close]+"\n        release { signingConfig signingConfigs.release; minifyEnabled false }\n    "+s[close:]
           p.write_text(s)
           print("Release signing configured.")
           PY
