@@ -58,3 +58,26 @@ Acceptance tests:
 - Same employee cannot appear at two simultaneous points in one round, but can appear in a later sequential round.
 - Cross-round station rotation is preferred; if impossible, show the exact shortage/repeat conflict and require an audited admin override.
 - Reload/reopen and export each round; round identity and historical assignments remain correct.
+
+## Additional station demand, full-staff concentration, and same-station retention priority (added 2026-12-19)
+
+Operational cases to support:
+- At one deployment time, the full available staff pool may be assigned to Police Station 21 (or another station) because that is the only/current requirement. Later, a new bandobast demand may arrive at other police stations and the staff must be redistributed across stations.
+- If employees were assigned to Station 21 in the morning and a second bandobast demand arrives later, those morning-assigned employees should receive first priority to remain/serve at Station 21 for the later allocation when Station 21 still requires them. Do not rotate them away from 21 merely to make a fresh rotation. Allocate the additional/newly required stations from the remaining eligible staff first.
+
+Priority and allocation rules:
+1. Model each duty round's station demand separately, including demand additions/changes later in the day. Never overwrite the morning round or its history.
+2. When a later demand is created, first identify staff already assigned to each station in the immediately preceding completed/active round. For each station whose demand continues, retain those incumbent staff up to the station's current required rank-wise headcount, provided they remain available and qualified.
+3. In particular, staff assigned to Station 21 in the morning get first retention priority at Station 21 for a subsequent bandobast allocation if Station 21 remains in the demand. Fill any additional Station 21 vacancies from eligible staff using the normal rotation score.
+4. Staff not retained at their previous station become candidates for newly added stations or changed routes, using cross-station rotation and fairness rules. If all available staff were initially concentrated at Station 21 and later stations need staff, redistribute only the number required, preserving Station 21's minimum required staffing first.
+5. If Station 21's later demand is reduced or cancelled, release the surplus staff to other stations according to availability, rank, previous station history, reserve priority and fairness. Retention is a priority, not an absolute lock when demand changes.
+6. Admin can explicitly choose "keep same team at this station" / "release team" for operational reasons. Such overrides must be logged with reason and must not erase prior assignments.
+7. Prevent duplicate simultaneous assignment across stations/points within the same round. Sequential later rounds on the same date may reuse a person after the previous assignment is ended/closed.
+8. Show a clear preview before confirming redistribution: retained staff at each station, moved staff, newly assigned staff, vacant posts and any repeat-station exceptions.
+
+Acceptance tests:
+- Morning all available staff assigned to Station 21; later demand appears at Stations 22/23. Preserve Station 21's required incumbents and allocate remaining eligible staff to 22/23.
+- Morning staff at Station 21; later a second bandobast arrives and Station 21 still needs the same headcount. The same morning staff are retained at 21 before assigning replacements.
+- If Station 21's demand falls, only surplus staff are released and fairly rotated elsewhere.
+- If a retained employee is unavailable or unqualified for the required rank, show the reason and replace only that slot.
+- Prior round history remains unchanged and reports distinguish retained, moved and newly assigned staff.
